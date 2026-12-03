@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Calendar</title>
+
+
+    <style>
+
+        /* ====================================
+           GENERAL
+        ==================================== */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+
+            width: 100vw;
+            height: 100vh;
+
+            overflow: hidden;
+
+            background: #181818;
+
+            color: #ffffff;
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+        /* ====================================
+           CALENDAR
+        ==================================== */
+
+        .calendar {
+
+            width: 95vw;
+            height: 92vh;
+
+            max-width: 1200px;
+            max-height: 850px;
+
+            margin: 4vh auto 0;
+
+            background: #242424;
+
+            border: 2px solid #444;
+
+            display: flex;
+            flex-direction: column;
+
+        }
+
+
+        /* ====================================
+           HEADER
+        ==================================== */
+
+        .calendar-header {
+
+            height: 70px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 20px;
+
+            background: #303030;
+
+            border-bottom: 2px solid #444;
+
+        }
+
+
+        .calendar-title {
+
+            font-size: 24px;
+
+            letter-spacing: 2px;
+
+        }
+
+
+        .month-controls {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+        }
+
+
+        .month-controls button {
+
+            width: 40px;
+            height: 40px;
+
+            background: #444;
+
+            color: white;
+
+            border: 1px solid #666;
+
+            cursor: pointer;
+
+            font-size: 20px;
+
+        }
+
+
+        .month-controls button:hover {
+
+            background: #555;
+
+        }
+
+
+        #monthYear {
+
+            min-width: 180px;
+
+            text-align: center;
+
+            font-size: 20px;
+
+        }
+
+
+        /* ====================================
+           WEEKDAY HEADER
+        ==================================== */
+
+        .weekdays {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(7, 1fr);
+
+            height: 40px;
+
+            background: #1e1e1e;
+
+            border-bottom: 1px solid #444;
+
+        }
+
+
+        .weekday {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            color: #aaa;
+
+            font-size: 13px;
+
+            letter-spacing: 1px;
+
+            border-right: 1px solid #333;
+
+        }
+
+
+        .weekday:last-child {
+
+            border-right: none;
+
+        }
+
+
+        /* ====================================
+           DAYS
+        ==================================== */
+
+        .calendar-grid {
+
+            flex: 1;
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(7, 1fr);
+
+            grid-template-rows:
+                repeat(6, 1fr);
+
+        }
+
+
+        .day {
+
+            position: relative;
+
+            min-width: 0;
+            min-height: 0;
+
+            padding: 8px;
+
+            border-right: 1px solid #333;
+
+            border-bottom: 1px solid #333;
+
+            background: #242424;
+
+        }
+
+
+        .day:nth-child(7n) {
+
+            border-right: none;
+
+        }
+
+
+        .day-number {
+
+            font-size: 14px;
+
+            color: #aaa;
+
+        }
+
+
+        /* ====================================
+           DAYS FROM OTHER MONTHS
+        ==================================== */
+
+        .other-month {
+
+            background: #1e1e1e;
+
+        }
+
+
+        .other-month .day-number {
+
+            color: #555;
+
+        }
+
+
+        /* ====================================
+           TODAY
+        ==================================== */
+
+        .today {
+
+            background: #2d2d2d;
+
+        }
+
+
+        .today .day-number {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            width: 26px;
+            height: 26px;
+
+            background: #ffffff;
+
+            color: #000000;
+
+            border-radius: 50%;
+
+            font-weight: bold;
+
+        }
+
+/* ====================================
+   EVENTS
+==================================== */
+
+.event-container {
+
+    margin-top: 5px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    overflow: hidden;
+
+}
+
+
+.calendar-event {
+
+    width: 100%;
+
+    padding: 4px 6px;
+
+    background: #555555;
+
+    color: white;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    cursor: pointer;
+
+}
+
+
+.calendar-event:hover {
+
+    filter: brightness(1.2);
+
+}
+
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="calendar">
+
+
+        <!-- ====================================
+             CALENDAR HEADER
+        ==================================== -->
+
+        <div class="calendar-header">
+
+            <div class="calendar-title">
+                CALENDAR
+            </div>
+
+
+            <div class="month-controls">
+
+                <button
+                    id="previousMonth"
+                    type="button"
+                >
+                    ‹
+                </button>
+
+
+                <div id="monthYear"></div>
+
+
+                <button
+                    id="nextMonth"
+                    type="button"
+                >
+                    ›
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ====================================
+             WEEKDAYS
+        ==================================== -->
+
+        <div class="weekdays">
+
+            <div class="weekday">SUN</div>
+            <div class="weekday">MON</div>
+            <div class="weekday">TUE</div>
+            <div class="weekday">WED</div>
+            <div class="weekday">THU</div>
+            <div class="weekday">FRI</div>
+            <div class="weekday">SAT</div>
+
+        </div>
+
+
+        <!-- ====================================
+             CALENDAR DAYS
+        ==================================== -->
+
+        <div
+            id="calendarGrid"
+            class="calendar-grid"
+        ></div>
+
+
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        /* ====================================
+           CALENDAR STATE
+        ==================================== */
+
+        const SUPABASE_URL = "https://fyhxgigfatooxkxlxipz.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_vq5sbfZOEZV5SR1m0uuicw_W2Rqd6-L";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+        let currentDate =
+            new Date();
+
+        let calendarEvents = [];
+
+
+        let currentMonth =
+            currentDate.getMonth();
+
+
+        let currentYear =
+            currentDate.getFullYear();
+
+
+        /* ====================================
+           MONTH NAMES
+        ==================================== */
+
+        const monthNames = [
+
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+
+        ];
+
+
+        /* ====================================
+           DOM ELEMENTS
+        ==================================== */
+
+        const calendarGrid =
+            document.getElementById(
+                "calendarGrid"
+            );
+
+
+        const monthYear =
+            document.getElementById(
+                "monthYear"
+            );
+
+/* ====================================
+   LOAD EVENTS FROM SUPABASE
+==================================== */
+
+async function loadCalendarEvents() {
+
+    const {
+        data,
+        error
+    } = await supabaseClient
+        .from("calendar_events")
+        .select("*")
+        .eq("visible", true)
+        .order("start_date", {
+            ascending: true
+        });
+
+
+    if (error) {
+
+        console.error(
+            "Error loading calendar events:",
+            error
+        );
+
+        return;
+
+    }
+
+
+    calendarEvents = data || [];
+
+    renderCalendar();
+
+}
+
+/* ====================================
+   RENDER EVENTS
+==================================== */
+
+function renderEvents() {
+
+    const days =
+        document.querySelectorAll(
+            ".day"
+        );
+
+
+    days.forEach(day => {
+
+        const eventContainer =
+            day.querySelector(
+                ".event-container"
+            );
+
+
+        if (!eventContainer) {
+            return;
+        }
+
+
+        const dayNumber =
+            Number(
+                day.querySelector(
+                    ".day-number"
+                ).textContent
+            );
+
+
+        /*
+            Determine which month/year
+            this calendar cell belongs to.
+        */
+
+        const index =
+            Array.from(days)
+                .indexOf(day);
+
+
+        const firstDay =
+            new Date(
+                currentYear,
+                currentMonth,
+                1
+            ).getDay();
+
+
+        let cellMonth =
+            currentMonth;
+
+        let cellYear =
+            currentYear;
+
+
+        if (index < firstDay) {
+
+            cellMonth =
+                currentMonth - 1;
+
+
+            if (cellMonth < 0) {
+
+                cellMonth = 11;
+                cellYear--;
+
+            }
+
+        }
+        else if (
+            index >=
+            firstDay +
+            new Date(
+                currentYear,
+                currentMonth + 1,
+                0
+            ).getDate()
+        ) {
+
+            cellMonth =
+                currentMonth + 1;
+
+
+            if (cellMonth > 11) {
+
+                cellMonth = 0;
+                cellYear++;
+
+            }
+
+        }
+
+
+        /*
+            Convert the calendar cell
+            into a YYYY-MM-DD date.
+        */
+
+        const cellDate =
+            formatDate(
+                cellYear,
+                cellMonth,
+                dayNumber
+            );
+
+
+        /*
+            Find events that occur
+            on this date.
+        */
+
+        calendarEvents.forEach(
+            event => {
+
+                if (
+                    cellDate >=
+                    event.start_date
+
+                    &&
+
+                    cellDate <=
+                    event.end_date
+                ) {
+
+                    const eventElement =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    eventElement.classList.add(
+                        "calendar-event"
+                    );
+
+
+                    eventElement.textContent =
+                        event.title;
+
+
+                    eventElement.style.background =
+                        event.color ||
+                        "#555555";
+
+
+                    eventContainer.appendChild(
+                        eventElement
+                    );
+
+                }
+
+            }
+        );
+
+    });
+
+}
+
+/* ====================================
+   FORMAT DATE
+==================================== */
+
+function formatDate(
+    year,
+    month,
+    day
+) {
+
+    const actualMonth =
+        String(
+            month + 1
+        ).padStart(
+            2,
+            "0"
+        );
+
+
+    const actualDay =
+        String(day).padStart(
+            2,
+            "0"
+        );
+
+
+    return (
+        year +
+        "-" +
+        actualMonth +
+        "-" +
+        actualDay
+    );
+
+}
+
+        /* ====================================
+           RENDER CALENDAR
+        ==================================== */
+
+        function renderCalendar() {
+
+            calendarGrid.innerHTML = "";
+
+
+            monthYear.textContent =
+                monthNames[currentMonth]
+                + " "
+                + currentYear;
+
+
+            /*
+                First day of the month.
+
+                0 = Sunday
+                1 = Monday
+                etc.
+            */
+
+            const firstDay =
+                new Date(
+                    currentYear,
+                    currentMonth,
+                    1
+                ).getDay();
+
+
+            /*
+                Number of days in
+                the current month.
+            */
+
+            const daysInMonth =
+                new Date(
+                    currentYear,
+                    currentMonth + 1,
+                    0
+                ).getDate();
+
+
+            /*
+                Number of days in
+                the previous month.
+            */
+
+            const daysInPreviousMonth =
+                new Date(
+                    currentYear,
+                    currentMonth,
+                    0
+                ).getDate();
+
+
+            /*
+                Create 42 cells.
+
+                This gives us six complete
+                weeks, so the calendar
+                doesn't change height.
+            */
+
+            for (
+                let i = 0;
+                i < 42;
+                i++
+            ) {
+
+                const day =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                day.classList.add(
+                    "day"
+                );
+
+
+                let dayNumber;
+
+                let cellMonth =
+                    currentMonth;
+
+                let cellYear =
+                    currentYear;
+
+
+                /*
+                    DAYS FROM PREVIOUS MONTH
+                */
+
+                if (i < firstDay) {
+
+                    dayNumber =
+                        daysInPreviousMonth
+                        - firstDay
+                        + i
+                        + 1;
+
+
+                    cellMonth =
+                        currentMonth - 1;
+
+
+                    if (cellMonth < 0) {
+
+                        cellMonth = 11;
+                        cellYear--;
+
+                    }
+
+
+                    day.classList.add(
+                        "other-month"
+                    );
+
+                }
+
+
+                /*
+                    DAYS FROM CURRENT MONTH
+                */
+
+                else if (
+                    i <
+                    firstDay +
+                    daysInMonth
+                ) {
+
+                    dayNumber =
+                        i -
+                        firstDay +
+                        1;
+
+                }
+
+
+                /*
+                    DAYS FROM NEXT MONTH
+                */
+
+                else {
+
+                    dayNumber =
+                        i -
+                        firstDay -
+                        daysInMonth +
+                        1;
+
+
+                    cellMonth =
+                        currentMonth + 1;
+
+
+                    if (cellMonth > 11) {
+
+                        cellMonth = 0;
+                        cellYear++;
+
+                    }
+
+
+                    day.classList.add(
+                        "other-month"
+                    );
+
+                }
+
+
+                /*
+                    DAY NUMBER
+                */
+
+const number =
+    document.createElement(
+        "div"
+    );
+
+number.classList.add(
+    "day-number"
+);
+
+number.textContent =
+    dayNumber;
+
+day.appendChild(
+    number
+);
+
+
+/* ====================================
+   EVENT CONTAINER
+==================================== */
+
+const eventContainer =
+    document.createElement(
+        "div"
+    );
+
+eventContainer.classList.add(
+    "event-container"
+);
+
+day.appendChild(
+    eventContainer
+);
+
+
+                /*
+                    CHECK FOR TODAY
+                */
+
+                const today =
+                    new Date();
+
+
+                if (
+
+                    dayNumber ===
+                    today.getDate()
+
+                    &&
+
+                    cellMonth ===
+                    today.getMonth()
+
+                    &&
+
+                    cellYear ===
+                    today.getFullYear()
+
+                ) {
+
+                    day.classList.add(
+                        "today"
+                    );
+
+                }
+
+
+                calendarGrid.appendChild(
+                    day
+                );
+
+            }
+
+renderEvents();
+
+        }
+
+
+        /* ====================================
+           PREVIOUS MONTH
+        ==================================== */
+
+        document
+            .getElementById(
+                "previousMonth"
+            )
+            .addEventListener(
+                "click",
+                function() {
+
+                    currentMonth--;
+
+
+                    if (
+                        currentMonth < 0
+                    ) {
+
+                        currentMonth = 11;
+
+                        currentYear--;
+
+                    }
+
+
+                    renderCalendar();
+
+                }
+            );
+
+
+        /* ====================================
+           NEXT MONTH
+        ==================================== */
+
+        document
+            .getElementById(
+                "nextMonth"
+            )
+            .addEventListener(
+                "click",
+                function() {
+
+                    currentMonth++;
+
+
+                    if (
+                        currentMonth > 11
+                    ) {
+
+                        currentMonth = 0;
+
+                        currentYear++;
+
+                    }
+
+
+                    renderCalendar();
+
+                }
+            );
+
+
+        /* ====================================
+           INITIAL RENDER
+        ==================================== */
+
+loadCalendarEvents();
+
+    </script>
+
+
+</body>
+
+</html>
