@@ -307,14 +307,16 @@
 
     gap: 3px;
 
-    overflow: hidden;
+    overflow: visible;
 
 }
 
 
 .calendar-event {
 
-    width: 100%;
+    position: relative;
+
+    width: calc(100% + 8px);
 
     padding: 4px 6px;
 
@@ -331,6 +333,54 @@
     text-overflow: ellipsis;
 
     cursor: pointer;
+
+    z-index: 2;
+
+}
+
+
+/*
+    EVENT START
+*/
+
+.calendar-event.event-start {
+
+    margin-left: 0;
+
+}
+
+
+/*
+    EVENT MIDDLE
+*/
+
+.calendar-event.event-middle {
+
+    margin-left: -8px;
+
+    width: calc(100% + 16px);
+
+}
+
+
+/*
+    EVENT END
+*/
+
+.calendar-event.event-end {
+
+    margin-left: -8px;
+
+}
+
+
+/*
+    SINGLE-DAY EVENT
+*/
+
+.calendar-event.event-single {
+
+    margin-left: 0;
 
 }
 
@@ -514,18 +564,23 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-let currentDate =
-    new Date(2024, 8, 30);
+/* ====================================
+   ARG DATE
+==================================== */
+
+const ARG_DATE =
+    new Date(2024, 10, 30);
+
 
 let calendarEvents = [];
 
 
 let currentMonth =
-    currentDate.getMonth();
+    ARG_DATE.getMonth();
 
 
 let currentYear =
-    currentDate.getFullYear();
+    ARG_DATE.getFullYear();
 
 
         /* ====================================
@@ -728,20 +783,145 @@ function renderEvents() {
                     event.end_date
                 ) {
 
-const eventElement = document.createElement("div");
+const eventElement =
+    document.createElement(
+        "div"
+    );
 
-eventElement.classList.add("calendar-event");
 
-eventElement.textContent = event.title;
+eventElement.classList.add(
+    "calendar-event"
+);
 
-eventElement.style.background = event.color || "#555555";
 
-eventElement.addEventListener("click", function (e) {
-    e.stopPropagation();
-    openEventModal(event);
-});
+/*
+    Determine the position of
+    this day within the event.
+*/
 
-eventContainer.appendChild(eventElement);
+const isStart =
+    cellDate ===
+    event.start_date;
+
+
+const isEnd =
+    cellDate ===
+    event.end_date;
+
+
+/*
+    Single-day event
+*/
+
+if (
+    isStart &&
+    isEnd
+) {
+
+    eventElement.classList.add(
+        "event-single"
+    );
+
+}
+
+
+/*
+    First day of a
+    multi-day event
+*/
+
+else if (isStart) {
+
+    eventElement.classList.add(
+        "event-start"
+    );
+
+}
+
+
+/*
+    Last day of a
+    multi-day event
+*/
+
+else if (isEnd) {
+
+    eventElement.classList.add(
+        "event-end"
+    );
+
+}
+
+
+/*
+    A day somewhere between
+    the start and end.
+*/
+
+else {
+
+    eventElement.classList.add(
+        "event-middle"
+    );
+
+}
+
+
+/*
+    Only display the event
+    title on the first day.
+
+    The remaining pieces are
+    simply the continuation of
+    the same event.
+*/
+
+if (
+    isStart ||
+    (isStart && isEnd)
+) {
+
+    eventElement.textContent =
+        event.title;
+
+}
+else {
+
+    eventElement.textContent =
+        "";
+
+}
+
+
+/*
+    Event colour
+*/
+
+eventElement.style.background =
+    event.color ||
+    "#555555";
+
+
+/*
+    Clicking ANY part of the
+    event opens the same details.
+*/
+
+eventElement.addEventListener(
+    "click",
+    function (e) {
+
+        e.stopPropagation();
+
+        openEventModal(event);
+
+    }
+);
+
+
+eventContainer.appendChild(
+    eventElement
+);
 
                 }
 
@@ -1028,7 +1208,7 @@ day.appendChild(
                 */
 
                 const today =
-                    new Date();
+                    ARG_DATE;
 
 
                 if (
