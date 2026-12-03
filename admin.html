@@ -773,6 +773,55 @@
     cursor: not-allowed;
 }
 
+/* ========================================
+   ADMIN TOOLS
+======================================== */
+
+.adminTool {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px;
+    background: #0d0d0d;
+    border: 1px solid #333;
+}
+
+.adminToolInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.adminToolName {
+    color: #ddd;
+    font-size: 13px;
+}
+
+.adminToolDescription {
+    color: #666;
+    font-size: 10px;
+}
+
+.adminToolButton {
+    width: 100px;
+    min-width: 100px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid #555;
+    background: transparent;
+    color: #888;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.adminToolButton:hover {
+    border-color: #3498DB;
+    color: #3498DB;
+}
+
 
     </style>
 
@@ -945,6 +994,39 @@
 
 </section>
 
+\<!-- ========================================      ADMIN TOOLS ======================================== -->
+
+\<section     class="adminSection"     id="adminToolsSection" >
+
+```
+<div class="sectionTitle">
+    ADMIN TOOLS
+</div>
+
+<div class="adminTool">
+    <div class="adminToolInfo">
+        <div class="adminToolName">
+            CALENDAR
+        </div>
+
+        <div class="adminToolDescription">
+            Create, edit, and manage calendar events.
+        </div>
+    </div>
+
+    <button
+        id="calendarAdminButton"
+        class="adminToolButton"
+        type="button"
+    >
+        OPEN
+    </button>
+</div>
+```
+
+\</section>
+
+
 <!-- ========================================
      HANGMAN
 ======================================== -->
@@ -1088,6 +1170,19 @@
             document.getElementById(
                 "logoutButton"
             );
+
+const calendarAdminButton =
+    document.getElementById(
+        "calendarAdminButton"
+    );
+
+calendarAdminButton.addEventListener(
+    "click",
+    () => {
+        window.location.href =
+            "apps/calendar/calendar-admin.html";
+    }
+);
 
         const hangmanGamesList =
             document.getElementById(
