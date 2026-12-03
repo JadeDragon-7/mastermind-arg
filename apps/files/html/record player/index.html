@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Record Player</title>
+  </head>
+
+<!-- Disable CTRL U -->
+<script>
+  document.onkeydown = function(e) {
+    if (e.ctrlKey && e.keyCode === 85) {
+      return false;
+    }
+  };
+</script>
+
+<style>
+
+    * {
+  padding: 0;
+  margin: 0;
+}
+
+.player {
+  position: relative;
+  background-color: #555555;
+  width: 330px;
+  height: 190px;
+  border-radius: 8px;
+  box-shadow: 0 8px 0 0 #363636;
+}
+.record {
+  height: 175px;
+  width: 175px;
+  background-color: #000000;
+  border-radius: 50%;
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.record:before,
+.record:after {
+  position: absolute;
+  content: "";
+  border: 5px solid transparent;
+  border-top-color: #242424;
+  border-bottom-color: #242424;
+  border-radius: 50%;
+}
+.record:before {
+  height: 135px;
+  width: 135px;
+}
+.record:after {
+  height: 95px;
+  width: 95px;
+}
+.label {
+  background-color: #000000;
+  height: 15px;
+  width: 15px;
+  border: 20px solid #470000;
+  border-radius: 50%;
+}
+.tone-arm {
+  height: 90px;
+  width: 6px;
+  background-color: #ffffff;
+  position: absolute;
+  top: 25px;
+  right: 95px;
+  transition: 1s;
+  transform-origin: top;
+}
+.control {
+  background-color: #181312;
+  height: 17px;
+  width: 17px;
+  border: 10px solid #2c2c2c;
+  border-radius: 50%;
+  position: absolute;
+  top: -16px;
+  left: -16px;
+}
+.tone-arm:before {
+  content: "";
+  height: 40px;
+  width: 6px;
+  background-color: #ffffff;
+  position: absolute;
+  transform: rotate(30deg);
+  bottom: -36px;
+  right: 10px;
+}
+.tone-arm:after {
+  content: "";
+  position: absolute;
+  height: 0;
+  width: 10px;
+  border-top: 18px solid #b2aea6;
+  border-left: 2px solid transparent;
+  border-right: 2px solid transparent;
+  top: 108px;
+  right: 12.5px;
+  transform: rotate(30deg);
+}
+.btn {
+  height: 28px;
+  width: 28px;
+  background-color: #6e6e6e;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 20px;
+  right: 30px;
+  border: none;
+  border: 4.5px solid #2e2e2e;
+  outline: none;
+  cursor: pointer;
+}
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  transform: rotate(-90deg);
+  width: 90px;
+  height: 7px;
+  position: absolute;
+  left: 233px;
+  top: 60px;
+  background-color: #1f1f1f;
+  outline: none;
+  border-radius: 3px;
+  border: 6px solid #6e6e6e;
+}
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 12px;
+  background-color: #ffffff;
+  cursor: pointer;
+}
+.play {
+  transform: rotate(30deg);
+  transform-origin: top;
+  transition: 1s;
+}
+.on {
+  animation: spin 3s 1s linear infinite;
+}
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+</style>
+
+<audio loop class="my-song"></audio>
+
+<style>
+
+@font-face {
+  font-family: "Golden-Age";
+  src: url("Fonts/Golden\ Age.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+body {
+  margin: 0;
+  background: #181818;
+  font-family: 'Golden-Age';
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Grid */
+.vhs-grid {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+
+  gap: 6px;
+  padding: 14px 20px;
+
+  background: #141414;
+  box-shadow: inset 0 6px 10px rgba(0,0,0,0.6);
+
+  overflow-x: auto;
+
+  box-sizing: border-box;
+}
+
+/* Fixed positions for the VHS tapes */
+.vhs-slot {
+  width: 26px;
+  height: 380px;
+
+  flex-shrink: 0;
+
+  position: relative;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* VHS body */
+.vhs {
+  width: 26px;
+  height: 380px;
+  background: #6f6f6f;
+
+  position: absolute;
+  bottom: 0;
+  left: 0;
+
+  cursor: grab;
+
+  filter: saturate(0.85);
+
+  user-select: none;
+
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.vhs:active {
+  cursor: grabbing;
+}
+
+/* Tape currently being dragged */
+.vhs.dragging {
+  opacity: 0.65;
+  transform: scale(1.04);
+}
+
+/* Slot being hovered over */
+.vhs-slot.drag-over {
+  background: rgba(255,255,255,0.08);
+}
+
+/* Slight visual indication that this is a movable tape */
+.vhs-slot:hover .vhs {
+  filter: brightness(1.1);
+}
+
+/* VHS body */
+.vhs {
+  width: 26px;
+  height: 380px;   /* ⬅ was 180px */
+  background: #6f6f6f;
+  position: relative;
+  cursor: pointer;
+  filter: saturate(0.85);
+  flex-shrink: 0;   /* prevents squishing */
+}
+
+/* Vertical text */
+.vhs-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  color: #000;
+  font-size: 14px;
+  letter-spacing: 1.5px;   /* tighter spacing for long text */
+  background: white;
+  padding: 6px 0;
+  white-space: nowrap;    /* prevents awkward breaks */
+}
+
+/* SCRATCHES */
+.vhs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.03) 0 1px,
+      transparent 1px 6px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.05) 0 1px,
+      transparent 1px 8px
+    );
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Hover (subtle, not modern) */
+.vhs:hover {
+  filter: brightness(1.1);
+}
+
+.vhs.selected {
+  background: #9b9b9b;            /* lighter body */
+  filter: brightness(1.15);
+}
+
+.vhs.selected .vhs-label {
+  background: #f5f5f5;            /* cleaner label */
+}
+
+/* Locked VHS */
+.vhs.locked-tape {
+  cursor: default;
+}
+
+#puzzlePopout {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,0.8);
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    z-index: 9999;
+}
+
+#puzzlePopoutBox {
+    position: relative;
+
+    width: 500px;
+    min-height: 250px;
+
+    padding: 40px;
+
+    background: #181818;
+    color: white;
+
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 30px rgba(255,255,255,0.2);
+
+    text-align: center;
+}
+
+#puzzlePopoutClose {
+    position: absolute;
+
+    top: 10px;
+    right: 15px;
+
+    background: none;
+    border: none;
+
+    color: white;
+
+    font-size: 28px;
+
+    cursor: pointer;
+}
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <body>
+  <div class="main-area">
+    <div class="player">
+      <div class="record">
+        <div class="label"></div>
+      </div>
+      <div class="tone-arm">
+        <div class="control"></div>
+      </div>
+      <button class="btn"></button>
+      <div class="slider-container">
+        <input
+          type="range"
+          class="slider"
+          min="0"
+          max="1"
+          step="0.1"
+          value="0.3"
+        />
+      </div>
+    </div>
+  </div>
+
+<div class="vhs-grid">
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="dont-lose-hope"
+         onclick="selectTape('Music/Dont-Lose-Hope.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">D</span>on't Lose Hope
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="let-me-tell-you-a-story"
+         onclick="selectTape('Music/Let-Me-Tell-You-A-Story.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">L</span>et Me Tell You A Story
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="live-or-die"
+         onclick="selectTape('Music/Live-Or-Die.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">L</span>ive Or Die
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="echoes-of-the-past"
+         onclick="selectTape('Music/Echoes-Of-The-Past.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">E</span>choes Of The Past
+      </span>
+    </div>
+  </div>
+
+    <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="you-can-trust-me"
+         onclick="selectTape('Music/You-Can-Trust-Me.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">Y</span>ou Can Trust Me
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="out-of-his-fucking-mind"
+         onclick="selectTape('Music/Out-Of-His-Fucking-Mind.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">O</span>ut Of His Fucking Mind
+      </span>
+    </div>
+  </div>
+
+<div class="vhs-slot">
+  <div class="vhs locked-tape"
+       draggable="false"
+       data-tape="im-so-sorry"
+       onclick="selectTape('Music/Creepy-Humming.mp3', this)">
+    <span class="vhs-label">
+      <span style="color:white"> I'm So Sorry</span>
+    </span>
+  </div>
+</div>
+
+<!-- EDIT POST HERE. -->
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="revenge-at-all-costs"
+         onclick="selectTape('Music/Revenge-At-All-Costs.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">R</span>evenge At All Costs
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="survivors"
+         onclick="selectTape('Music/Survivors.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">S</span>urvivors
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="never-see-them-coming"
+         onclick="selectTape('Music/Never-See-Them-Coming.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">N</span>ever See Them Coming
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="the-cabin-in-the-woods"
+         onclick="selectTape('Music/The-Cabin-In-The-Woods.mp3', this)">
+      <span class="vhs-label">
+        The <span style="color:red">C</span>abin In The Woods
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="a-mothers-protection"
+         onclick="selectTape('Music/A-Mothers-Protection.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">A</span> Mother's Protection
+      </span>
+    </div>
+  </div>
+
+  <div class="vhs-slot">
+    <div class="vhs"
+         draggable="true"
+         data-tape="dualism"
+         onclick="selectTape('Music/Dualism.mp3', this)">
+      <span class="vhs-label">
+        <span style="color:red">D</span>ualism
+      </span>
+    </div>
+  </div>
+
+<div id="puzzlePopout">
+
+    <div id="puzzlePopoutBox">
+
+        <button id="puzzlePopoutClose">×</button>
+
+        <h2>YOU FOUND IT</h2>
+
+        <p>
+            Whatever message you want to reveal goes here.
+        </p>
+
+    </div>
+
+</div>
+
+
+
+</div>
+
+<script>
+
+let state = false;
+let btn = document.querySelector(".btn");
+let record = document.querySelector(".record");
+let toneArm = document.querySelector(".tone-arm");
+let song = document.querySelector(".my-song");
+let slider = document.querySelector(".slider");
+
+song.volume = slider.value;
+
+btn.addEventListener("click", () => {
+  if (state == false) {
+    record.classList.add("on");
+    toneArm.classList.add("play");
+    setTimeout(() => {
+      song.play();
+    }, 1000);
+  } else {
+    record.classList.remove("on");
+    toneArm.classList.remove("play");
+    song.pause();
+  }
+  state = !state;
+});
+slider.addEventListener("input", (e) => {
+  song.volume = Number(e.target.value);
+});
+
+</script>
+
+<script>
+  const playerAudio = document.querySelector(".my-song");
+
+  function selectTape(audioSrc, element) {
+    // Remove selection from all tapes
+    document.querySelectorAll(".vhs").forEach(tape => {
+      tape.classList.remove("selected");
+    });
+
+    // Mark this tape as selected
+    element.classList.add("selected");
+
+    // Stop current playback
+    playerAudio.pause();
+    playerAudio.currentTime = 0;
+
+    // Load new track
+    playerAudio.src = audioSrc;
+    playerAudio.load();
+
+    // Reset record player visuals
+    record.classList.remove("on");
+    toneArm.classList.remove("play");
+    state = false;
+  }
+</script>
+
+<script>
+
+const slots = document.querySelectorAll(".vhs-slot");
+
+let draggedTape = null;
+let originalSlot = null;
+
+
+/* =========================
+   START DRAGGING
+========================= */
+
+document.querySelectorAll(".vhs").forEach(tape => {
+
+  tape.addEventListener("dragstart", function(e) {
+
+    // Locked tapes cannot be moved
+    if (this.classList.contains("locked-tape")) {
+      e.preventDefault();
+      return;
+    }
+
+    draggedTape = this;
+    originalSlot = this.parentElement;
+
+    this.classList.add("dragging");
+
+    e.dataTransfer.effectAllowed = "move";
+
+    e.dataTransfer.setData("text/plain", "vhs");
+
+  });
+
+
+  /* =========================
+     STOP DRAGGING
+  ========================= */
+
+  tape.addEventListener("dragend", function() {
+
+    this.classList.remove("dragging");
+
+    slots.forEach(slot => {
+      slot.classList.remove("drag-over");
+    });
+
+    draggedTape = null;
+    originalSlot = null;
+
+  });
+
+});
+
+
+/* =========================
+   DRAGGING OVER A SLOT
+========================= */
+
+slots.forEach(slot => {
+
+  slot.addEventListener("dragover", function(e) {
+
+    e.preventDefault();
+
+    if (!draggedTape) return;
+
+    if (this !== originalSlot) {
+      this.classList.add("drag-over");
+    }
+
+    e.dataTransfer.dropEffect = "move";
+
+  });
+
+
+  /* =========================
+     LEAVE SLOT
+  ========================= */
+
+  slot.addEventListener("dragleave", function() {
+
+    this.classList.remove("drag-over");
+
+  });
+
+
+  /* =========================
+     DROP
+  ========================= */
+
+  slot.addEventListener("drop", function(e) {
+
+    e.preventDefault();
+
+    this.classList.remove("drag-over");
+
+    if (!draggedTape) return;
+
+    // Don't do anything if dropped
+    // back into the same slot
+    if (this === originalSlot) {
+      return;
+    }
+
+    const destinationTape = this.querySelector(".vhs");
+
+    /*
+      SWAP THE TWO TAPES
+    */
+
+    if (destinationTape) {
+
+      originalSlot.appendChild(destinationTape);
+
+    }
+
+    this.appendChild(draggedTape);
+
+    checkRecordOrder();
+
+  });
+
+});
+
+const correctOrders = [
+  [ 
+    "revenge-at-all-costs",
+    "out-of-his-fucking-mind",
+    "survivors",
+    "let-me-tell-you-a-story",
+    "you-can-trust-me",
+    "never-see-them-coming",
+    "im-so-sorry",
+    "the-cabin-in-the-woods",
+    "a-mothers-protection",
+    "dont-lose-hope",
+    "dualism",
+    "echoes-of-the-past",
+    "live-or-die",
+  ],
+
+  [
+    "revenge-at-all-costs",
+    "out-of-his-fucking-mind",
+    "survivors",
+    "let-me-tell-you-a-story",
+    "you-can-trust-me",
+    "never-see-them-coming",
+    "im-so-sorry",
+    "the-cabin-in-the-woods",
+    "a-mothers-protection",
+    "dualism",
+    "dont-lose-hope",
+    "echoes-of-the-past",
+    "live-or-die",
+  ],
+
+  [
+    "revenge-at-all-costs",
+    "out-of-his-fucking-mind",
+    "survivors",
+    "live-or-die",
+    "you-can-trust-me",
+    "never-see-them-coming",
+    "im-so-sorry",
+    "the-cabin-in-the-woods",
+    "a-mothers-protection",
+    "dualism",
+    "dont-lose-hope",
+    "echoes-of-the-past",
+    "let-me-tell-you-a-story",
+  ],
+
+  [
+    "revenge-at-all-costs",
+    "out-of-his-fucking-mind",
+    "survivors",
+    "live-or-die",
+    "you-can-trust-me",
+    "never-see-them-coming",
+    "im-so-sorry",
+    "the-cabin-in-the-woods",
+    "a-mothers-protection",
+    "dont-lose-hope",
+    "dualism",
+    "echoes-of-the-past",
+    "let-me-tell-you-a-story",
+  ],
+]
+
+
+function checkRecordOrder() {
+
+    const currentOrder = Array.from(
+        document.querySelectorAll(".vhs-slot .vhs")
+    ).map(tape => tape.dataset.tape);
+
+
+    const correct =
+        correctOrders.some(
+            order =>
+                JSON.stringify(order) ===
+                JSON.stringify(currentOrder)
+        );
+
+
+    if (correct) {
+
+        revealPuzzle();
+
+    }
+
+}
+
+function revealPuzzle() {
+
+    const popout =
+        document.getElementById("puzzlePopout");
+
+    popout.style.display = "flex";
+
+}
+
+document
+    .getElementById("puzzlePopoutClose")
+    .addEventListener("click", function() {
+
+        document.getElementById(
+            "puzzlePopout"
+        ).style.display = "none";
+
+    });
+
+</script>
+
+
+
+
+
+
+
+
+  </body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</html>

@@ -339,7 +339,7 @@ body {
 }
 
 /* ========================================
-   FILE VIEWER
+   FILE VIEWER WINDOW
 ======================================== */
 
 #fileViewer {
@@ -348,29 +348,28 @@ body {
 
     inset: 0;
 
-    display: flex;
+    z-index: 9999;
 
-    align-items: center;
-
-    justify-content: center;
-
-    background:
-        rgba(0,0,0,0.65);
-
-    z-index: 1000;
+    pointer-events: none;
 
 }
 
 
 #viewerWindow {
 
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
     width: 700px;
-
-    max-width: 90%;
-
     height: 500px;
 
-    max-height: 80%;
+    min-width: 300px;
+    min-height: 200px;
 
     display: flex;
 
@@ -378,18 +377,57 @@ body {
 
     background: #181818;
 
-    border: 1px solid #555;
+    border:
+        1px solid #555;
 
     box-shadow:
-        0 15px 50px
-        rgba(0,0,0,0.8);
+        0 10px 40px
+        rgba(0,0,0,.7);
+
+    pointer-events: auto;
+
+    overflow: hidden;
 
 }
 
 
+/* ========================================
+   MAXIMIZED
+======================================== */
+
+#viewerWindow.maximized {
+
+    left: 0;
+    top: 0;
+
+    width: 100vw;
+    height: 100vh;
+
+    transform: none;
+
+}
+
+
+/* ========================================
+   VIEWER HEADER
+======================================== */
+
+.htmlViewer {
+    width: 100%;
+    height: 100%;
+
+    flex: 1;
+
+    border: none;
+
+    display: block;
+
+    background: white;
+}
+
 #viewerHeader {
 
-    height: 38px;
+    height: 36px;
 
     flex-shrink: 0;
 
@@ -403,191 +441,140 @@ body {
 
     background: #0b0b0b;
 
-    border-bottom: 1px solid #444;
+    border-bottom:
+        1px solid #444;
 
-    color: #bbb;
+    color: #ddd;
 
-    font-size: 12px;
+    cursor: move;
 
-    letter-spacing: 1px;
+    user-select: none;
 
 }
 
 
-#viewerClose {
+/* ========================================
+   VIEWER TITLE
+======================================== */
 
-    width: 38px;
+#viewerTitle {
 
-    height: 38px;
+    overflow: hidden;
+
+    white-space: nowrap;
+
+    text-overflow: ellipsis;
+
+    font-size: 13px;
+
+}
+
+
+/* ========================================
+   WINDOW CONTROLS
+======================================== */
+
+#viewerControls {
+
+    display: flex;
+
+    align-items: center;
+
+    height: 100%;
+
+}
+
+
+.viewerWindowButton {
+
+    width: 40px;
+    height: 100%;
+
+    padding: 0;
 
     border: none;
 
-    background: transparent;
+    background:
+        transparent;
 
     color: #aaa;
 
-    font-size: 20px;
+    font-size: 15px;
 
     cursor: pointer;
 
 }
 
 
-#viewerClose:hover {
+.viewerWindowButton:hover {
 
-    background: #8b0000;
+    background: #303030;
 
     color: white;
 
 }
 
+
+.viewerWindowButton.close:hover {
+
+    background: #c0392b;
+
+    color: white;
+
+}
+
+
+/* ========================================
+   VIEWER CONTENT
+======================================== */
 
 #viewerContent {
 
     flex: 1;
 
-    display: flex;
-
-    flex-direction: column;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 12px;
-
-    color: #888;
-
-}
-
-
-.viewerIcon {
-
-    font-size: 50px;
-
-}
-
-
-.viewerTitle {
-
-    color: #ddd;
-
-    font-size: 16px;
-
-    font-weight: bold;
-
-}
-
-
-.viewerMessage {
-
-    color: #666;
-
-    font-size: 10px;
-
-    letter-spacing: 2px;
-
-}
-
-.viewerText {
-
-    width: 100%;
-
-    flex: 1;
-
-    padding: 25px;
-
-    overflow-y: auto;
-
-    white-space: pre-wrap;
-
-    text-align: left;
-
-    color: #bbb;
-
-    font-family:
-        "Courier New",
-        monospace;
-
-    font-size: 13px;
-
-    line-height: 1.6;
-
-}
-
-.imageViewerContent {
-
-    position: relative;
-    
-    padding: 20px;
+    min-height: 0;
 
     overflow: auto;
 
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
+    position: relative;
 
 }
 
-.imageNavigation {
+
+/* ========================================
+   RESIZE HANDLE
+======================================== */
+
+.viewerResizeHandle {
+
     position: absolute;
-    top: 50%;
-    left: 0;
+
     right: 0;
-    transform: translateY(-50%);
-    display: flex;
-    justify-content: space-between;
-    padding: 0 15px;
-    pointer-events: none;
+    bottom: 0;
+
+    width: 15px;
+    height: 15px;
+
+    cursor:
+        nwse-resize;
+
+    background:
+        linear-gradient(
+            135deg,
+            transparent 50%,
+            #777 50%
+        );
+
 }
 
-.imageNavButton {
-    width: 45px;
-    height: 65px;
-    border: none;
-    background: rgba(0, 0, 0, 0.65);
-    color: white;
-    font-size: 30px;
-    cursor: pointer;
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
-}
 
-.imageNavButton:hover {
-    background: rgba(0, 0, 0, 0.9);
-}
+/* ========================================
+   MINIMIZED
+======================================== */
 
-.imageNavButton:disabled {
-    opacity: 0.25;
-    cursor: default;
-}
+#viewerWindow.minimized {
 
-.imageCounter {
-    position: absolute;
-    bottom: 15px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 5px 12px;
-    font-size: 14px;
-    pointer-events: none;
-}
-
-.htmlViewer {
-
-    flex: 1;
-
-    width: 100%;
-
-    border: none;
-
-    background: white;
+    display: none;
 
 }
 
@@ -595,120 +582,23 @@ body {
 /* IMAGE VIEWER WINDOW CONTROLS  */
 /* ============================= */
 
-#fileViewer {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-}
-
-#viewerWindow {
-    position: absolute;
-
-    width: 700px;
-    height: 550px;
-
-    left: 50%;
-    top: 50%;
-
-    transform: translate(-50%, -50%);
-
-    background: #222;
-    border: 2px solid #888;
-
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
-
-    display: flex;
-    flex-direction: column;
-
-    pointer-events: auto;
-
-    min-width: 300px;
-    min-height: 200px;
-}
-
-/* Title bar */
-
-#viewerHeader {
-    height: 38px;
-
-    background: #333;
-
-    display: flex;
-    align-items: center;
-
-    padding-left: 12px;
-
-    user-select: none;
-
-    cursor: move;
-
-    flex-shrink: 0;
-}
-
-#viewerTitle {
-    flex: 1;
-
-    color: white;
-
-    font-size: 14px;
-
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Window buttons */
-
-#viewerControls {
-    display: flex;
-    height: 100%;
-}
-
-.viewerWindowButton {
-    width: 42px;
-    height: 100%;
-
-    border: none;
-
-    background: transparent;
-
-    color: white;
-
-    font-size: 17px;
-
-    cursor: pointer;
-}
-
-.viewerWindowButton:hover {
-    background: rgba(255, 255, 255, 0.15);
-}
-
-#viewerClose:hover {
-    background: #c42b2b;
-}
-
-/* Image area */
-
-#viewerContent {
-    flex: 1;
-
-    min-height: 0;
-
-    overflow: hidden;
-}
-
 /* Make the image fit inside the window */
 
 .imageViewerContent {
     position: relative;
 
     display: flex;
+
     align-items: center;
     justify-content: center;
 
     width: 100%;
     height: 100%;
+
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
 
     background: #111;
 
@@ -716,8 +606,13 @@ body {
 }
 
 .fileImage {
+    display: block;
+
     max-width: calc(100% - 100px);
     max-height: calc(100% - 50px);
+
+    width: auto;
+    height: auto;
 
     object-fit: contain;
 
@@ -793,35 +688,6 @@ body {
     font-size: 14px;
 
     pointer-events: none;
-}
-
-/* Resize handle */
-
-.viewerResizeHandle {
-    position: absolute;
-
-    right: 0;
-    bottom: 0;
-
-    width: 18px;
-    height: 18px;
-
-    cursor: nwse-resize;
-
-    background:
-        linear-gradient(
-            135deg,
-            transparent 45%,
-            #888 45%,
-            #888 55%,
-            transparent 55%
-        );
-
-    opacity: 0.7;
-}
-
-.viewerResizeHandle:hover {
-    opacity: 1;
 }
 
 
@@ -1327,9 +1193,13 @@ UPDATE LOG
             },
 
             {
-                id: "audio",
-                name: "AUDIO",
-                type: "folder"
+                id: "recordPlayer",
+                name: "RECORD_PLAYER",
+                type: "file",
+
+                fileType: "html",
+
+                src: "html/record player/index.html"
             }
 
         ]
@@ -1723,6 +1593,9 @@ UPDATE LOG
 
     },
 
+    /* ========================================
+       MEDIA FOLDERS
+    ======================================== */
 
     photos: {
 
@@ -2088,19 +1961,46 @@ function showAccessDenied(file) {
 
     viewer.innerHTML = `
 
-        <div id="viewerWindow">
+<div id="viewerWindow">
 
-            <div id="viewerHeader">
+<div id="viewerHeader">
 
-                <span>
-                    SYSTEM SECURITY
-                </span>
+    <div
+        id="viewerTitle"
+        class="viewerTitle"
+    >
+        SYSTEM SECURITY
+    </div>
 
-                <button id="viewerClose">
-                    ×
-                </button>
+    <div id="viewerControls">
 
-            </div>
+        <button
+            id="viewerMinimize"
+            class="viewerWindowButton"
+            title="Minimize"
+        >
+            —
+        </button>
+
+        <button
+            id="viewerMaximize"
+            class="viewerWindowButton"
+            title="Maximize"
+        >
+            ⛶
+        </button>
+
+        <button
+            id="viewerClose"
+            class="viewerWindowButton close"
+            title="Close"
+        >
+            ×
+        </button>
+
+    </div>
+
+</div>
 
 
             <div id="viewerContent">
@@ -2129,6 +2029,12 @@ function showAccessDenied(file) {
 
                 </div>
 
+    <div
+        class="viewerResizeHandle"
+        id="viewerResizeHandle"
+    ></div>
+
+
             </div>
 
         </div>
@@ -2139,6 +2045,10 @@ function showAccessDenied(file) {
     document.body.appendChild(
         viewer
     );
+
+setupViewerWindow(
+    viewer
+);
 
 
     document
@@ -2189,6 +2099,413 @@ function openFile(file) {
 
 }
 
+/* ========================================
+   FILE VIEWER WINDOW CONTROLS
+======================================== */
+
+function setupViewerWindow(viewer) {
+
+    const windowElement =
+        viewer.querySelector("#viewerWindow");
+
+    const header =
+        viewer.querySelector("#viewerHeader");
+
+    const minimizeButton =
+        viewer.querySelector("#viewerMinimize");
+
+    const maximizeButton =
+        viewer.querySelector("#viewerMaximize");
+
+    const closeButton =
+        viewer.querySelector("#viewerClose");
+
+    const resizeHandle =
+        viewer.querySelector("#viewerResizeHandle");
+
+
+    /* ====================================
+       WINDOW STATE
+    ==================================== */
+
+    let isMaximized = false;
+
+    let normalWidth =
+        windowElement.getBoundingClientRect().width;
+
+    let normalHeight =
+        windowElement.getBoundingClientRect().height;
+
+    let normalLeft = null;
+    let normalTop = null;
+
+
+    /* ====================================
+       MAXIMIZE / RESTORE
+    ==================================== */
+
+    maximizeButton.addEventListener(
+        "click",
+        function () {
+
+            if (!isMaximized) {
+
+                // Save the current window size
+                // before maximizing
+                const rect =
+                    windowElement.getBoundingClientRect();
+
+                normalWidth = rect.width;
+                normalHeight = rect.height;
+
+                normalLeft = rect.left;
+                normalTop = rect.top;
+
+
+                windowElement.classList.add(
+                    "maximized"
+                );
+
+                windowElement.style.width = "";
+                windowElement.style.height = "";
+                windowElement.style.left = "";
+                windowElement.style.top = "";
+                windowElement.style.transform = "";
+
+
+                maximizeButton.textContent =
+                    "❐";
+
+                maximizeButton.title =
+                    "Restore";
+
+
+                isMaximized = true;
+
+
+            } else {
+
+                // Restore the window
+                windowElement.classList.remove(
+                    "maximized"
+                );
+
+
+                windowElement.style.width =
+                    normalWidth + "px";
+
+                windowElement.style.height =
+                    normalHeight + "px";
+
+
+                if (
+                    normalLeft !== null &&
+                    normalTop !== null
+                ) {
+
+                    windowElement.style.left =
+                        normalLeft + "px";
+
+                    windowElement.style.top =
+                        normalTop + "px";
+
+                    windowElement.style.transform =
+                        "none";
+
+                } else {
+
+                    windowElement.style.left = "";
+                    windowElement.style.top = "";
+                    windowElement.style.transform =
+                        "translate(-50%, -50%)";
+
+                }
+
+
+                maximizeButton.textContent =
+                    "⛶";
+
+                maximizeButton.title =
+                    "Maximize";
+
+
+                isMaximized = false;
+
+            }
+
+        }
+    );
+
+
+    /* ====================================
+       MINIMIZE
+    ==================================== */
+
+    minimizeButton.addEventListener(
+        "click",
+        function () {
+
+            windowElement.classList.add(
+                "minimized"
+            );
+
+        }
+    );
+
+
+    /* ====================================
+       CLOSE
+    ==================================== */
+
+    closeButton.addEventListener(
+        "click",
+        function () {
+
+            viewer.remove();
+
+        }
+    );
+
+
+    /* ====================================
+       DRAG
+    ==================================== */
+
+    let isDragging = false;
+
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    let windowStartX = 0;
+    let windowStartY = 0;
+
+
+    header.addEventListener(
+        "mousedown",
+        function (event) {
+
+            if (
+                event.target.closest(
+                    ".viewerWindowButton"
+                )
+            ) {
+
+                return;
+
+            }
+
+
+            if (isMaximized) {
+
+                return;
+
+            }
+
+
+            isDragging = true;
+
+
+            const rect =
+                windowElement.getBoundingClientRect();
+
+
+            dragStartX =
+                event.clientX;
+
+            dragStartY =
+                event.clientY;
+
+
+            windowStartX =
+                rect.left;
+
+            windowStartY =
+                rect.top;
+
+
+            windowElement.style.transform =
+                "none";
+
+            windowElement.style.left =
+                windowStartX + "px";
+
+            windowElement.style.top =
+                windowStartY + "px";
+
+
+            event.preventDefault();
+
+        }
+    );
+
+
+    document.addEventListener(
+        "mousemove",
+        function (event) {
+
+            if (!isDragging) {
+
+                return;
+
+            }
+
+
+            const deltaX =
+                event.clientX -
+                dragStartX;
+
+            const deltaY =
+                event.clientY -
+                dragStartY;
+
+
+            windowElement.style.left =
+                (
+                    windowStartX +
+                    deltaX
+                ) + "px";
+
+            windowElement.style.top =
+                (
+                    windowStartY +
+                    deltaY
+                ) + "px";
+
+        }
+    );
+
+
+    document.addEventListener(
+        "mouseup",
+        function () {
+
+            isDragging = false;
+
+        }
+    );
+
+
+    /* ====================================
+       RESIZE
+    ==================================== */
+
+    let isResizing = false;
+
+    let resizeStartX = 0;
+    let resizeStartY = 0;
+
+    let resizeStartWidth = 0;
+    let resizeStartHeight = 0;
+
+
+    resizeHandle.addEventListener(
+        "mousedown",
+        function (event) {
+
+            if (isMaximized) {
+
+                return;
+
+            }
+
+
+            isResizing = true;
+
+
+            const rect =
+                windowElement.getBoundingClientRect();
+
+
+            resizeStartX =
+                event.clientX;
+
+            resizeStartY =
+                event.clientY;
+
+
+            resizeStartWidth =
+                rect.width;
+
+            resizeStartHeight =
+                rect.height;
+
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+        }
+    );
+
+
+    document.addEventListener(
+        "mousemove",
+        function (event) {
+
+            if (!isResizing) {
+
+                return;
+
+            }
+
+
+            const newWidth =
+                resizeStartWidth +
+                (
+                    event.clientX -
+                    resizeStartX
+                );
+
+
+            const newHeight =
+                resizeStartHeight +
+                (
+                    event.clientY -
+                    resizeStartY
+                );
+
+
+            windowElement.style.width =
+                Math.max(
+                    300,
+                    newWidth
+                ) + "px";
+
+            windowElement.style.height =
+                Math.max(
+                    200,
+                    newHeight
+                ) + "px";
+
+
+            // Remember the resized dimensions
+            normalWidth =
+                Math.max(
+                    300,
+                    newWidth
+                );
+
+            normalHeight =
+                Math.max(
+                    200,
+                    newHeight
+                );
+
+        }
+    );
+
+
+    document.addEventListener(
+        "mouseup",
+        function () {
+
+            isResizing = false;
+
+        }
+    );
+
+}
+
 function openTextFile(file) {
 
     const viewer =
@@ -2202,17 +2519,47 @@ function openTextFile(file) {
 
         <div id="viewerWindow">
 
-            <div id="viewerHeader">
+<div id="viewerHeader">
 
-                <span>
-                    ${escapeHTML(file.name)}
-                </span>
+    <div
+        id="viewerTitle"
+        class="viewerTitle"
+    >
+        ${escapeHTML(file.name)}
+    </div>
 
-                <button id="viewerClose">
-                    ×
-                </button>
 
-            </div>
+    <div id="viewerControls">
+
+        <button
+            id="viewerMinimize"
+            class="viewerWindowButton"
+            title="Minimize"
+        >
+            —
+        </button>
+
+
+        <button
+            id="viewerMaximize"
+            class="viewerWindowButton"
+            title="Maximize"
+        >
+            ⛶
+        </button>
+
+
+        <button
+            id="viewerClose"
+            class="viewerWindowButton close"
+            title="Close"
+        >
+            ×
+        </button>
+
+    </div>
+
+</div>
 
 
             <div id="viewerContent">
@@ -2226,6 +2573,11 @@ function openTextFile(file) {
 
             </div>
 
+<div
+    class="viewerResizeHandle"
+    id="viewerResizeHandle"
+></div>
+
         </div>
 
     `;
@@ -2234,6 +2586,10 @@ function openTextFile(file) {
     document.body.appendChild(
         viewer
     );
+
+setupViewerWindow(
+    viewer
+);
 
 
     document
@@ -2254,21 +2610,22 @@ function openTextFile(file) {
 function openImageFile(file) {
 
     // Get all images in the current folder
-    const imageFiles = fileSystem[currentFolder].children.filter(item =>
-        item.type === "file" &&
-        item.fileType === "image"
-    );
+    const imageFiles =
+        fileSystem[currentFolder].children.filter(
+            item =>
+                item.type === "file" &&
+                item.fileType === "image"
+        );
 
     // Find the image we opened
     let currentImageIndex =
-        imageFiles.findIndex(item => item.id === file.id);
+        imageFiles.findIndex(
+            item => item.id === file.id
+        );
 
 
-    // =========================
-    // CREATE VIEWER
-    // =========================
-
-    const viewer = document.createElement("div");
+    const viewer =
+        document.createElement("div");
 
     viewer.id = "fileViewer";
 
@@ -2286,17 +2643,36 @@ function openImageFile(file) {
                     ${escapeHTML(file.name)}
                 </div>
 
-<div id="viewerControls">
 
-    <button
-        id="viewerClose"
-        class="viewerWindowButton"
-        title="Close"
-    >
-        ×
-    </button>
+                <div id="viewerControls">
 
-</div>
+                    <button
+                        id="viewerMinimize"
+                        class="viewerWindowButton"
+                        title="Minimize"
+                    >
+                        —
+                    </button>
+
+
+                    <button
+                        id="viewerMaximize"
+                        class="viewerWindowButton"
+                        title="Maximize"
+                    >
+                        ⛶
+                    </button>
+
+
+                    <button
+                        id="viewerClose"
+                        class="viewerWindowButton close"
+                        title="Close"
+                    >
+                        ×
+                    </button>
+
+                </div>
 
             </div>
 
@@ -2349,41 +2725,30 @@ function openImageFile(file) {
     document.body.appendChild(viewer);
 
 
-    // =========================
-    // GET ELEMENTS
-    // =========================
+    // Use the common window system
+    setupViewerWindow(viewer);
 
-    const windowElement =
-        document.getElementById("viewerWindow");
-
-    const header =
-        document.getElementById("viewerHeader");
 
     const imageElement =
-        document.getElementById("imageViewerImage");
+        viewer.querySelector(
+            "#imageViewerImage"
+        );
 
     const titleElement =
-        document.getElementById("viewerTitle");
+        viewer.querySelector(
+            "#viewerTitle"
+        );
 
     const previousButton =
-        document.getElementById("previousImageButton");
+        viewer.querySelector(
+            "#previousImageButton"
+        );
 
     const nextButton =
-        document.getElementById("nextImageButton");
+        viewer.querySelector(
+            "#nextImageButton"
+        );
 
-    const closeButton =
-        document.getElementById("viewerClose");
-
-    const maximizeButton =
-        document.getElementById("viewerMaximize");
-
-    const resizeHandle =
-        document.getElementById("viewerResizeHandle");
-
-
-    // =========================
-    // SHOW IMAGE
-    // =========================
 
     function showImage(index) {
 
@@ -2408,22 +2773,19 @@ function openImageFile(file) {
         imageElement.alt =
             currentImage.name;
 
-
         titleElement.textContent =
             currentImage.name;
+
 
         previousButton.disabled =
             currentImageIndex === 0;
 
-
         nextButton.disabled =
-            currentImageIndex === imageFiles.length - 1;
+            currentImageIndex ===
+            imageFiles.length - 1;
+
     }
 
-
-    // =========================
-    // PREVIOUS IMAGE
-    // =========================
 
     previousButton.addEventListener(
         "click",
@@ -2440,10 +2802,6 @@ function openImageFile(file) {
         }
     );
 
-
-    // =========================
-    // NEXT IMAGE
-    // =========================
 
     nextButton.addEventListener(
         "click",
@@ -2463,206 +2821,6 @@ function openImageFile(file) {
         }
     );
 
-    // =========================
-    // DRAG WINDOW
-    // =========================
-
-    let isDragging = false;
-
-    let dragStartX = 0;
-    let dragStartY = 0;
-
-    let windowStartX = 0;
-    let windowStartY = 0;
-
-
-    header.addEventListener(
-        "mousedown",
-        function (event) {
-
-// Don't drag when clicking a window button
-if (
-    event.target.closest(
-        ".viewerWindowButton"
-    )
-) {
-    return;
-}
-
-
-            isDragging = true;
-
-
-            const rect =
-                windowElement.getBoundingClientRect();
-
-
-            dragStartX = event.clientX;
-            dragStartY = event.clientY;
-
-
-            windowStartX = rect.left;
-            windowStartY = rect.top;
-
-
-            // Remove the centering transform
-            windowElement.style.transform =
-                "none";
-
-            windowElement.style.left =
-                windowStartX + "px";
-
-            windowElement.style.top =
-                windowStartY + "px";
-
-
-            event.preventDefault();
-
-        }
-    );
-
-
-    document.addEventListener(
-        "mousemove",
-        function (event) {
-
-            if (!isDragging) {
-                return;
-            }
-
-
-            const deltaX =
-                event.clientX - dragStartX;
-
-            const deltaY =
-                event.clientY - dragStartY;
-
-
-            windowElement.style.left =
-                (windowStartX + deltaX) + "px";
-
-            windowElement.style.top =
-                (windowStartY + deltaY) + "px";
-
-        }
-    );
-
-
-    document.addEventListener(
-        "mouseup",
-        function () {
-
-            isDragging = false;
-
-        }
-    );
-
-
-    // =========================
-    // RESIZE WINDOW
-    // =========================
-
-    let isResizing = false;
-
-    let resizeStartX = 0;
-    let resizeStartY = 0;
-
-    let resizeStartWidth = 0;
-    let resizeStartHeight = 0;
-
-
-resizeHandle.addEventListener(
-    "mousedown",
-    function (event) {
-
-        isResizing = true;
-
-
-            const rect =
-                windowElement.getBoundingClientRect();
-
-
-            resizeStartX =
-                event.clientX;
-
-            resizeStartY =
-                event.clientY;
-
-
-            resizeStartWidth =
-                rect.width;
-
-            resizeStartHeight =
-                rect.height;
-
-
-            event.preventDefault();
-
-            event.stopPropagation();
-
-        }
-    );
-
-
-    document.addEventListener(
-        "mousemove",
-        function (event) {
-
-            if (!isResizing) {
-                return;
-            }
-
-
-            const newWidth =
-                resizeStartWidth +
-                (
-                    event.clientX -
-                    resizeStartX
-                );
-
-
-            const newHeight =
-                resizeStartHeight +
-                (
-                    event.clientY -
-                    resizeStartY
-                );
-
-
-            const minWidth = 300;
-            const minHeight = 200;
-
-
-            windowElement.style.width =
-                Math.max(
-                    minWidth,
-                    newWidth
-                ) + "px";
-
-
-            windowElement.style.height =
-                Math.max(
-                    minHeight,
-                    newHeight
-                ) + "px";
-
-        }
-    );
-
-
-    document.addEventListener(
-        "mouseup",
-        function () {
-
-            isResizing = false;
-
-        }
-    );
-
-
-    // =========================
-    // KEYBOARD CONTROLS
-    // =========================
 
     function handleImageKeyboard(event) {
 
@@ -2679,7 +2837,6 @@ resizeHandle.addEventListener(
 
             event.preventDefault();
 
-
             if (currentImageIndex > 0) {
 
                 showImage(
@@ -2694,7 +2851,6 @@ resizeHandle.addEventListener(
         else if (event.key === "ArrowRight") {
 
             event.preventDefault();
-
 
             if (
                 currentImageIndex <
@@ -2712,33 +2868,16 @@ resizeHandle.addEventListener(
 
         else if (event.key === "Escape") {
 
-            closeViewer();
+            viewer.remove();
+
+            document.removeEventListener(
+                "keydown",
+                handleImageKeyboard
+            );
 
         }
 
     }
-
-
-    // =========================
-    // CLOSE VIEWER
-    // =========================
-
-    function closeViewer() {
-
-        document.removeEventListener(
-            "keydown",
-            handleImageKeyboard
-        );
-
-        viewer.remove();
-
-    }
-
-
-    closeButton.addEventListener(
-        "click",
-        closeViewer
-    );
 
 
     document.addEventListener(
@@ -2746,10 +2885,6 @@ resizeHandle.addEventListener(
         handleImageKeyboard
     );
 
-
-    // =========================
-    // INITIALIZE
-    // =========================
 
     showImage(currentImageIndex);
 
@@ -2760,8 +2895,7 @@ function openHTMLFile(file) {
     const viewer =
         document.createElement("div");
 
-    viewer.id =
-        "fileViewer";
+    viewer.id = "fileViewer";
 
 
     viewer.innerHTML = `
@@ -2770,44 +2904,71 @@ function openHTMLFile(file) {
 
             <div id="viewerHeader">
 
-                <span>
+                <div
+                    id="viewerTitle"
+                    class="viewerTitle"
+                >
                     ${escapeHTML(file.name)}
-                </span>
+                </div>
 
-                <button id="viewerClose">
-                    ×
-                </button>
+
+                <div id="viewerControls">
+
+                    <button
+                        id="viewerMinimize"
+                        class="viewerWindowButton"
+                        title="Minimize"
+                    >
+                        —
+                    </button>
+
+
+                    <button
+                        id="viewerMaximize"
+                        class="viewerWindowButton"
+                        title="Maximize"
+                    >
+                        ⛶
+                    </button>
+
+
+                    <button
+                        id="viewerClose"
+                        class="viewerWindowButton close"
+                        title="Close"
+                    >
+                        ×
+                    </button>
+
+                </div>
 
             </div>
 
 
-            <iframe
-                src="${file.src}"
-                class="htmlViewer"
-            ></iframe>
+            <div id="viewerContent">
+
+                <iframe
+                    src="${file.src}"
+                    class="htmlViewer"
+                ></iframe>
+
+            </div>
+
+
+            <div
+                class="viewerResizeHandle"
+                id="viewerResizeHandle"
+            ></div>
 
         </div>
 
     `;
 
 
-    document.body.appendChild(
-        viewer
-    );
+    document.body.appendChild(viewer);
 
 
-    document
-        .getElementById(
-            "viewerClose"
-        )
-        .addEventListener(
-            "click",
-            () => {
-
-                viewer.remove();
-
-            }
-        );
+    setupViewerWindow(viewer);
 
 }
 
@@ -2824,17 +2985,44 @@ function openUnknownFile(file) {
 
         <div id="viewerWindow">
 
-            <div id="viewerHeader">
+<div id="viewerHeader">
 
-                <span>
-                    SYSTEM
-                </span>
+    <div
+        id="viewerTitle"
+        class="viewerTitle"
+    >
+        SYSTEM
+    </div>
 
-                <button id="viewerClose">
-                    ×
-                </button>
+    <div id="viewerControls">
 
-            </div>
+        <button
+            id="viewerMinimize"
+            class="viewerWindowButton"
+            title="Minimize"
+        >
+            —
+        </button>
+
+        <button
+            id="viewerMaximize"
+            class="viewerWindowButton"
+            title="Maximize"
+        >
+            ⛶
+        </button>
+
+        <button
+            id="viewerClose"
+            class="viewerWindowButton close"
+            title="Close"
+        >
+            ×
+        </button>
+
+    </div>
+
+</div>
 
 
             <div id="viewerContent">
@@ -2864,6 +3052,11 @@ function openUnknownFile(file) {
 
                 </div>
 
+<div
+    class="viewerResizeHandle"
+    id="viewerResizeHandle"
+></div>
+
             </div>
 
         </div>
@@ -2874,6 +3067,10 @@ function openUnknownFile(file) {
     document.body.appendChild(
         viewer
     );
+
+setupViewerWindow(
+    viewer
+);
 
 
     document
