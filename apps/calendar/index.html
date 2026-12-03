@@ -1025,6 +1025,46 @@ function renderDatePicker() {
 
 }
 
+        /* ====================================
+           DOM ELEMENTS
+        ==================================== */
+
+        const calendarGrid =
+            document.getElementById(
+                "calendarGrid"
+            );
+
+
+        const monthYear =
+            document.getElementById(
+                "monthYear"
+            );
+
+/* ====================================
+   DATE PICKER
+==================================== */
+
+const datePickerModal =
+    document.getElementById(
+        "datePickerModal"
+    );
+
+const selectedYear =
+    document.getElementById(
+        "selectedYear"
+    );
+
+const monthPicker =
+    document.getElementById(
+        "monthPicker"
+    );
+
+let pickerMonth =
+    currentMonth;
+
+let pickerYear =
+    currentYear;
+
 /* ====================================
    DATE PICKER CONTROLS
 ==================================== */
@@ -1132,47 +1172,6 @@ datePickerModal.addEventListener(
 
     }
 );
-
-
-        /* ====================================
-           DOM ELEMENTS
-        ==================================== */
-
-        const calendarGrid =
-            document.getElementById(
-                "calendarGrid"
-            );
-
-
-        const monthYear =
-            document.getElementById(
-                "monthYear"
-            );
-
-/* ====================================
-   DATE PICKER
-==================================== */
-
-const datePickerModal =
-    document.getElementById(
-        "datePickerModal"
-    );
-
-const selectedYear =
-    document.getElementById(
-        "selectedYear"
-    );
-
-const monthPicker =
-    document.getElementById(
-        "monthPicker"
-    );
-
-let pickerMonth =
-    currentMonth;
-
-let pickerYear =
-    currentYear;
 
 /* ====================================
    LOAD EVENTS FROM SUPABASE
