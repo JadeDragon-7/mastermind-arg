@@ -514,18 +514,18 @@ const supabaseClient = window.supabase.createClient(
     SUPABASE_KEY
 );
 
-        let currentDate =
-            new Date();
+let currentDate =
+    new Date(2024, 8, 30);
 
-        let calendarEvents = [];
-
-
-        let currentMonth =
-            currentDate.getMonth();
+let calendarEvents = [];
 
 
-        let currentYear =
-            currentDate.getFullYear();
+let currentMonth =
+    currentDate.getMonth();
+
+
+let currentYear =
+    currentDate.getFullYear();
 
 
         /* ====================================
@@ -785,6 +785,29 @@ function formatDate(
         "-" +
         actualDay
     );
+
+}
+
+function formatEventDate(dateString) {
+
+    if (!dateString) {
+        return "";
+    }
+
+    const [year, month, day] =
+        dateString.split("-");
+
+    const date = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day)
+    );
+
+    return date.toLocaleDateString([], {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
 
 }
 
@@ -1118,12 +1141,17 @@ renderEvents();
     title.textContent = event.title;
 
     // Date
-    if (event.start_date === event.end_date) {
-        date.textContent = `Date: ${formatDate(event.start_date)}`;
-    } else {
-        date.textContent =
-            `Dates: ${formatDate(event.start_date)} – ${formatDate(event.end_date)}`;
-    }
+if (event.start_date === event.end_date) {
+
+    date.textContent =
+        `Date: ${formatEventDate(event.start_date)}`;
+
+} else {
+
+    date.textContent =
+        `Dates: ${formatEventDate(event.start_date)} – ${formatEventDate(event.end_date)}`;
+
+}
 
     // Time
     if (event.start_time && event.end_time) {
