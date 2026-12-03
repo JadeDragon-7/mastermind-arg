@@ -341,6 +341,68 @@
 
 }
 
+.event-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.event-modal.active {
+    display: flex;
+}
+
+.event-modal-content {
+    position: relative;
+    width: 420px;
+    max-width: 90%;
+    background: #1b1b1b;
+    border: 1px solid #555;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.event-modal-content h2 {
+    margin: 0 0 20px 0;
+    color: white;
+    font-size: 24px;
+}
+
+.event-modal-info {
+    margin-bottom: 8px;
+    color: #bbb;
+    font-size: 14px;
+}
+
+#eventModalDescription {
+    margin-top: 20px;
+    color: #ddd;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.event-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+
+    border: none;
+    background: transparent;
+    color: #aaa;
+
+    font-size: 28px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.event-modal-close:hover {
+    color: white;
+}
+
 
     </style>
 
@@ -417,6 +479,24 @@
 
 
     </div>
+
+<div id="eventModal" class="event-modal">
+    <div class="event-modal-content">
+
+        <button id="closeEventModal" class="event-modal-close">
+            ×
+        </button>
+
+        <h2 id="eventModalTitle"></h2>
+
+        <div id="eventModalDate" class="event-modal-info"></div>
+        <div id="eventModalTime" class="event-modal-info"></div>
+        <div id="eventModalLocation" class="event-modal-info"></div>
+
+        <p id="eventModalDescription"></p>
+
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -648,29 +728,20 @@ function renderEvents() {
                     event.end_date
                 ) {
 
-                    const eventElement =
-                        document.createElement(
-                            "div"
-                        );
+const eventElement = document.createElement("div");
 
+eventElement.classList.add("calendar-event");
 
-                    eventElement.classList.add(
-                        "calendar-event"
-                    );
+eventElement.textContent = event.title;
 
+eventElement.style.background = event.color || "#555555";
 
-                    eventElement.textContent =
-                        event.title;
+eventElement.addEventListener("click", function (e) {
+    e.stopPropagation();
+    openEventModal(event);
+});
 
-
-                    eventElement.style.background =
-                        event.color ||
-                        "#555555";
-
-
-                    eventContainer.appendChild(
-                        eventElement
-                    );
+eventContainer.appendChild(eventElement);
 
                 }
 
@@ -1035,6 +1106,78 @@ renderEvents();
                 }
             );
 
+            function openEventModal(event) {
+    const modal = document.getElementById("eventModal");
+
+    const title = document.getElementById("eventModalTitle");
+    const date = document.getElementById("eventModalDate");
+    const time = document.getElementById("eventModalTime");
+    const location = document.getElementById("eventModalLocation");
+    const description = document.getElementById("eventModalDescription");
+
+    title.textContent = event.title;
+
+    // Date
+    if (event.start_date === event.end_date) {
+        date.textContent = `Date: ${formatDate(event.start_date)}`;
+    } else {
+        date.textContent =
+            `Dates: ${formatDate(event.start_date)} – ${formatDate(event.end_date)}`;
+    }
+
+    // Time
+    if (event.start_time && event.end_time) {
+        time.textContent =
+            `Time: ${formatTime(event.start_time)} – ${formatTime(event.end_time)}`;
+    } else if (event.start_time) {
+        time.textContent =
+            `Time: ${formatTime(event.start_time)}`;
+    } else {
+        time.textContent = "";
+    }
+
+    // Location
+    if (event.location) {
+        location.textContent = `Location: ${event.location}`;
+    } else {
+        location.textContent = "";
+    }
+
+    // Description
+    if (event.description) {
+        description.textContent = event.description;
+    } else {
+        description.textContent = "";
+    }
+
+    modal.classList.add("active");
+}
+
+function formatTime(timeString) {
+    if (!timeString) {
+        return "";
+    }
+
+    const [hours, minutes] = timeString.split(":");
+
+    const date = new Date();
+    date.setHours(hours, minutes);
+
+    return date.toLocaleTimeString([], {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+document.getElementById("closeEventModal").addEventListener("click", function () {
+    document.getElementById("eventModal").classList.remove("active");
+});
+
+document.getElementById("eventModal").addEventListener("click", function (e) {
+    if (e.target === this) {
+        this.classList.remove("active");
+    }
+});
 
         /* ====================================
            INITIAL RENDER
