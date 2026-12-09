@@ -1419,6 +1419,9 @@ function renderEvents() {
                             )
                         ) / (1000 * 60 * 60 * 24);
 
+if (cellYear < Number(originalStart[0])) {
+    return;
+}
 
                     const recurringEndDate =
                         new Date(
@@ -1426,6 +1429,8 @@ function renderEvents() {
                             startMonth,
                             startDay + originalDuration
                         );
+
+                    
 
 
                     eventEnd =
