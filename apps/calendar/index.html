@@ -1209,6 +1209,7 @@ async function loadCalendarEvents() {
 
 }
 
+
 /* ====================================
    RENDER EVENTS
 ==================================== */
@@ -1326,155 +1327,251 @@ function renderEvents() {
         calendarEvents.forEach(
             event => {
 
+                let eventStart =
+                    event.start_date;
+
+                let eventEnd =
+                    event.end_date;
+
+
+                /*
+                    YEARLY RECURRING EVENTS
+
+                    Keep the original month
+                    and day, but use the
+                    calendar's current year.
+                */
+
+                if (event.repeats_yearly) {
+
+                    const originalStart =
+                        event.start_date.split("-");
+
+                    const originalEnd =
+                        event.end_date.split("-");
+
+
+                    const startMonth =
+                        Number(originalStart[1]) - 1;
+
+                    const startDay =
+                        Number(originalStart[2]);
+
+                    const endMonth =
+                        Number(originalEnd[1]) - 1;
+
+                    const endDay =
+                        Number(originalEnd[2]);
+
+
+                    /*
+                        February 29 events
+                        only appear in leap years.
+                    */
+
+                    if (
+                        (startMonth === 1 &&
+                        startDay === 29) ||
+
+                        (endMonth === 1 &&
+                        endDay === 29)
+                    ) {
+
+                        const isLeapYear =
+                            new Date(
+                                cellYear,
+                                1,
+                                29
+                            ).getMonth() === 1;
+
+                        if (!isLeapYear) {
+                            return;
+                        }
+
+                    }
+
+
+                    eventStart =
+                        formatDate(
+                            cellYear,
+                            startMonth,
+                            startDay
+                        );
+
+
+                    /*
+                        Calculate original
+                        event duration.
+                    */
+
+                    const originalDuration =
+                        (
+                            new Date(
+                                Number(originalEnd[0]),
+                                Number(originalEnd[1]) - 1,
+                                Number(originalEnd[2])
+                            ) -
+
+                            new Date(
+                                Number(originalStart[0]),
+                                Number(originalStart[1]) - 1,
+                                Number(originalStart[2])
+                            )
+                        ) / (1000 * 60 * 60 * 24);
+
+
+                    const recurringEndDate =
+                        new Date(
+                            cellYear,
+                            startMonth,
+                            startDay + originalDuration
+                        );
+
+
+                    eventEnd =
+                        formatDate(
+                            recurringEndDate.getFullYear(),
+                            recurringEndDate.getMonth(),
+                            recurringEndDate.getDate()
+                        );
+
+                }
+
+
+                /*
+                    Check whether this date
+                    falls within the event.
+                */
+
                 if (
-                    cellDate >=
-                    event.start_date
-
-                    &&
-
-                    cellDate <=
-                    event.end_date
+                    cellDate >= eventStart &&
+                    cellDate <= eventEnd
                 ) {
 
-const eventElement =
-    document.createElement(
-        "div"
-    );
+                    const eventElement =
+                        document.createElement(
+                            "div"
+                        );
 
 
-eventElement.classList.add(
-    "calendar-event"
-);
+                    eventElement.classList.add(
+                        "calendar-event"
+                    );
 
 
-/*
-    Determine the position of
-    this day within the event.
-*/
+                    /*
+                        Determine event position.
+                    */
 
-const isStart =
-    cellDate ===
-    event.start_date;
+                    const isStart =
+                        cellDate === eventStart;
 
 
-const isEnd =
-    cellDate ===
-    event.end_date;
+                    const isEnd =
+                        cellDate === eventEnd;
 
 
-/*
-    Single-day event
-*/
+                    /*
+                        Single-day event
+                    */
 
-if (
-    isStart &&
-    isEnd
-) {
+                    if (
+                        isStart &&
+                        isEnd
+                    ) {
 
-    eventElement.classList.add(
-        "event-single"
-    );
+                        eventElement.classList.add(
+                            "event-single"
+                        );
 
-}
-
-
-/*
-    First day of a
-    multi-day event
-*/
-
-else if (isStart) {
-
-    eventElement.classList.add(
-        "event-start"
-    );
-
-}
+                    }
 
 
-/*
-    Last day of a
-    multi-day event
-*/
+                    /*
+                        First day of multi-day event
+                    */
 
-else if (isEnd) {
+                    else if (isStart) {
 
-    eventElement.classList.add(
-        "event-end"
-    );
+                        eventElement.classList.add(
+                            "event-start"
+                        );
 
-}
-
-
-/*
-    A day somewhere between
-    the start and end.
-*/
-
-else {
-
-    eventElement.classList.add(
-        "event-middle"
-    );
-
-}
+                    }
 
 
-/*
-    Only display the event
-    title on the first day.
+                    /*
+                        Last day of multi-day event
+                    */
 
-    The remaining pieces are
-    simply the continuation of
-    the same event.
-*/
+                    else if (isEnd) {
 
-if (
-    isStart ||
-    (isStart && isEnd)
-) {
+                        eventElement.classList.add(
+                            "event-end"
+                        );
 
-    eventElement.textContent =
-        event.title;
-
-}
-else {
-
-    eventElement.textContent =
-        "";
-
-}
+                    }
 
 
-/*
-    Event colour
-*/
+                    /*
+                        Middle of multi-day event
+                    */
 
-eventElement.style.background =
-    event.color ||
-    "#555555";
+                    else {
 
+                        eventElement.classList.add(
+                            "event-middle"
+                        );
 
-/*
-    Clicking ANY part of the
-    event opens the same details.
-*/
-
-eventElement.addEventListener(
-    "click",
-    function (e) {
-
-        e.stopPropagation();
-
-        openEventModal(event);
-
-    }
-);
+                    }
 
 
-eventContainer.appendChild(
-    eventElement
-);
+                    /*
+                        Display title on first day.
+                    */
+
+                    if (isStart) {
+
+                        eventElement.textContent =
+                            event.title;
+
+                    }
+                    else {
+
+                        eventElement.textContent =
+                            "";
+
+                    }
+
+
+                    /*
+                        Event colour
+                    */
+
+                    eventElement.style.background =
+                        event.color ||
+                        "#555555";
+
+
+                    /*
+                        Open event details.
+                    */
+
+                    eventElement.addEventListener(
+                        "click",
+                        function (e) {
+
+                            e.stopPropagation();
+
+                            openEventModal(event);
+
+                        }
+                    );
+
+
+                    eventContainer.appendChild(
+                        eventElement
+                    );
 
                 }
 

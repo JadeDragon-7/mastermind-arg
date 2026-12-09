@@ -1151,6 +1151,17 @@
             value="#555555"
         >
 
+<label class="event-visible-label">
+
+    <input
+        id="eventRepeatsYearly"
+        type="checkbox"
+    >
+
+    Repeat every year
+
+</label>
+
 
         <label class="event-visible-label">
 
@@ -1609,6 +1620,11 @@ document
                     .getElementById("eventVisible")
                     .checked;
 
+const repeatsYearly =
+    document
+        .getElementById("eventRepeatsYearly")
+        .checked;
+
 
             /* ================================
                VALIDATION
@@ -1677,11 +1693,14 @@ document
                         description: description || null,
                         location: location || null,
                         color: color || "#555555",
-                        visible: visible
+                        visible: visible,
+                        repeats_yearly: repeatsYearly
                     }
                 ])
                 .select();
 
+
+                
 
             /* ================================
                ERROR
@@ -1766,6 +1785,10 @@ document
             document
                 .getElementById("eventVisible")
                 .checked = true;
+
+            document
+                .getElementById("eventRepeatsYearly")
+                .checked = false;
 
 
             /* ================================
